@@ -1,135 +1,215 @@
-# LLM-Colorectal-Cancer-Stratification
+# LLM Colorectal Cancer Stratification
 
-基于大语言模型 (LLM) 的直肠癌报告信息抽取与风险分层分析管线。集成：  
-1) LLM结构化关键信息抽取  
-2) 风险分层预测 (自动 vs 医师)  
-3) 多指标统计评估（Bootstrap、ROC、Kappa、一致性、混淆矩阵）  
-4) 可重复环境 (Docker)  
+Research code accompanying a study of large language models (LLMs) for structured feature extraction and ESMO risk stratification from free-text rectal MRI reports.
 
-## 研究流程图
+This revision replaces the repository's earlier ad hoc chat/parsing scripts and obsolete logistic-regression analysis with the profile-driven extraction pipeline and statistical analyses used for the revised manuscript. It is research software, not a medical device, and must not be used for clinical decisions.
 
-![项目 Logo](./figure/workflow.jpg)
+## What is included
 
-## 目录结构
+The repository provides:
+
+- a declarative seven-field rectal MRI extraction profile;
+- a declarative ESMO risk-output profile;
+- schema-constrained extraction through Ollama or an OpenAI-compatible API;
+- batch Excel processing with checkpointing, retry handling, input digests, and redacted error logs;
+- locked prompt artifacts and profile digests;
+- current R scripts for feature extraction, risk stratification, reader analyses, tumor-length agreement, error severity, and two-run repeatability;
+- a privacy-preserving Ollama latency benchmark and environment-capture script; and
+- unit tests using synthetic inputs only.
+
+Patient reports, identifiers, labels, model outputs, and API credentials are not included.
+
+## Study workflow
+
+Three prespecified LLM workflows were evaluated:
+
+1. **P1, feature extraction:** a free-text MRI report is converted to seven structured fields: tumor location, tumor length, invasion depth, mesorectal lymph nodes, extramesorectal lymph nodes, CRM involvement, and EMVI.
+2. **P2, two-stage stratification:** a P1 structured report is passed to an LLM that returns an ESMO risk class.
+3. **P3, direct stratification:** the original free-text report is passed directly to an LLM that returns an ESMO risk class.
+
+A deterministic ESMO rule applied to the P1 fields was evaluated separately. The code therefore supports the 3 feature-plus-rule pipelines, 3 direct pipelines, and 9 two-stage LLM combinations reported in the revised analysis.
+
+The extraction path is:
+
+```text
+Profile YAML -> compiled prompt -> LLM -> Pydantic schema validation
+             -> JSON or Excel -> checkpoint + redacted error log
 ```
-LLM-Colorectal-Cancer-Stratification/
-├── ChatWithLLM/                # 与LLM交互与调用脚本
-│   ├── chat_offline.py         # 本地/离线模型调用
-│   ├── chat_deepseek-reasoner.py # 带推理链模型调用
-│   ├── prompt_for_feature_extraction.txt  # 影像/报告要素抽取提示词
-│   └── prompt_for_stratification.txt      # 风险分层提示词
-├── parse_result/
-│   ├── parse_llm_json.py       # 解析LLM输出JSON
-│   ├── merge_json_key.py       # 多批次字段合并
-│   └── encode_feature.py       # 类别变量编码
-├── analysis/
-│   ├── boostrap_analysis.py    # Bootstrap + 交叉验证性能估计
-│   ├── confusion_matrix.py     # 混淆矩阵与可视化
-│   ├── correlation_analysis.py # 指标/特征相关性
-│   ├── kappa_analysis.py       # Kappa一致性分析
-│   └── FE-stratification.py    # 基于抽取特征的传统模型训练
-├── docker/
-│   ├── Dockerfile
-│   ├── compose.yaml
-│   ├── entrypoint.sh
-│   └── README.md
-└── README.md
+
+## Repository layout
+
+```text
+structured_reporting/   Python package and command-line interface
+examples/               Rectal MRI profiles and locked prompt artifacts
+tests/                  Synthetic unit tests
+analysis/               Revised statistical and figure-generation scripts
+scripts/                Safe invocation, environment, and timing utilities
+pyproject.toml           Package definition
+requirements.txt        Python/test dependencies
 ```
 
-## 核心流程概览
-1. 准备原始文本/结构化报告  
-2. 使用 ChatWithLLM 提示词抽取字段 → 生成JSON  
-3. parse_result 模块清洗 + 标准化 + 编码  
-4. analysis 模块进行：  
-   - 传统特征模型 (Logistic / 多分类 OVR)  
-   - 自动 vs 医师风险分层比较  
-   - Bootstrap 置信区间 / p 值 (成对比较)  
-5. 产出指标表与图形 (ROC / 混淆矩阵 / 相关性 / Kappa)  
+## Verified model and hardware snapshot
 
-## ChatWithLLM 模块
-| 文件 | 说明 |
-|------|------|
-| chat_offline.py | 调用本地/容器内已部署模型（如 qwen / deepseek），批量处理 |
-| chat_deepseek-reasoner.py | 使用带 reasoning 的模型，保留推理链，便于审计 |
-| prompt_for_feature_extraction.txt | 定义需抽取的语义字段（解剖、浸润、淋巴、EMVI 等） |
-| prompt_for_stratification.txt | 依据抽取字段 + 规则/指南进行风险等级建议 |
+The following deployment information was read from the reference inference server on **2026-07-29**. Model tags should always be paired with their immutable digest because mutable tags can change.
 
+| Model used in the study | Route | Exact identifier in the reference Ollama store | Parameters / quantization |
+|---|---|---|---|
+| Qwen3-8B | local Ollama | `qwen3:8b` / `500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41` | 8.2B / `Q4_K_M` |
+| DeepSeek-R1-8B | local Ollama | `deepseek-r1:8b` / `6995872bfe4c521a67b32da386cd21d5c6e819b6e0d62f79f64ec83be99f5763` | 8.2B / `Q4_K_M` |
+| DeepSeek-Reasoner | DeepSeek API | model string `deepseek-reasoner` | hosted API; no local weight digest is exposed |
 
+Reference-server inventory at inspection: Ollama `0.11.7`; two NVIDIA GeForce RTX 4090 GPUs, 24,564 MiB each; NVIDIA driver `535.309.01`; 251 GiB system memory. The extraction engine sends requests sequentially with batch size 1, `temperature=0`, a 120-second request timeout, and up to three application-level attempts unless overridden.
 
-## parse_result 模块
-- parse_llm_json.py：校验键、补缺、省略字段填 None  
-- merge_json_key.py：不同批次/模型结果对齐合并  
-- encode_feature.py：将中文/英文类别映射为数值标签；输出统一 DataFrame 供建模  
-- json_key_validator.py：对生成JSON应用严格键集合校验 
-输出：`*_merge_encode.xlsx` / `csv`
+This is an environment snapshot, not proof that historical runs used the same mutable model tags. Reproducibility claims should be based on archived run metadata (model digest, prompt digest, profile digest, software version, and run date). Temperature zero reduces sampling variation but does not guarantee identical outputs; the separate two-run repeatability analysis explicitly quantifies this.
 
-## analysis 模块详解
+## Installation
 
-### 1. boostrap_analysis.py
-功能：  
-- 读取线上/线下 LLM 抽取与人工标注  
-- 将医师评估与自动模型统一映射到 Label (0=低,1=中,2=高)  
-- 5 折 StratifiedKFold × 200 随机种子循环  
-- 训练逻辑回归 (OVR) 生成多分类概率  
-- 自定义宏平均 ROC (一对多) → mean AUC  
-- 记录 Precision / Recall / F1 / Accuracy / AUC  
-- 计算每模型指标：均值 + 95% CI (正态近似)  
-- 与金标准 (FE-Gold-Standard) 进行成对 Bootstrap 差异：Δ(下限,上限)[p]  
+Python 3.10 or newer is required.
 
-关键函数：  
-- marcro_ovsr_roc_curve：自定义宏平均 ROC 聚合  
-- mean_95_ci：均值 + 1.96 * SE  
-- compare_paired_bootstrap：差值分布 → CI + 经验 p 值  
-
-
-### 2. confusion_matrix.py
-- 多分类混淆矩阵 + 归一化显示  
-- 支持中文标签渲染（设置 SimHei 字体）  
-
-### 3. correlation_analysis.py
-- 计算特征 / 模型分层输出之间相关系数（Pearson / Spearman）  
-- 可筛选显著性阈值 (p < 0.05)  
-
-### 4. kappa_analysis.py
-- 计算自动模型 vs 医师 / 医师间一致性 (Cohen's / Fleiss)  
-- 输出 Kappa 值 + 解释级别 (轻度/一般/中度/良好/几乎完全)  
-
-### 5. FE-stratification.py
-- 使用编码后的特征构建规则或 ML 模型输出风险分层  
-- 结果与 LLM 分层结果进行对照  
-
-## Docker 运行
-快速复现环境。
-
-### 构建
 ```bash
-docker build -t llm-rc-stratification -f docker/Dockerfile .
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e .
 ```
 
-### 使用 compose
+For development and tests:
+
 ```bash
-docker compose -f docker/compose.yaml up -d
+python -m pip install -r requirements.txt
+python -m pytest -q
 ```
 
-### 进入容器
+## Confirm the local model before inference
+
+Do not rely on a tag alone. Record the exact Ollama version, model digest, quantization, GPU, and memory configuration before each reproducibility run:
+
 ```bash
-docker exec -it llm-rc /bin/bash
+ollama --version
+ollama list
+ollama show qwen3:8b
+ollama show deepseek-r1:8b
+bash scripts/capture_environment.sh > environment_snapshot.txt
 ```
 
+The repository does not download a 1.5B model. The revised manuscript evaluates the 8B/8.2B local artifacts listed above.
 
-## 数据字段 (核心特征示例)
-- CRM受累情况  
-- EMVI受累情况  
-- 直肠系膜内/外淋巴结评估  
-- 肿瘤浸润深度 / 位置 / 累及长度  
-- LLM 推理生成的风险等级与医师等级  
+## Validate and inspect the extraction contract
 
-## 指标说明
-| 指标 | 含义 |
-|------|------|
-| Precision | 宏平均精确率 |
-| Recall | 宏平均召回率 |
-| F1-score | 宏平均F1 |
-| Accuracy | 总体正确率 |
-| AUC | 宏平均多分类 ROC AUC |
-| Δ vs FE-Gold-Standard | 差值(95%CI)[p] |
+```bash
+structured-report profile validate examples/rectal_mri.yaml
+structured-report profile validate examples/rectal_mri_esmo.yaml
+structured-report prompt default examples/rectal_mri.yaml --output /tmp/rectal_prompt.yaml
+```
+
+The profile is the source of truth for field names, types, allowed values, unit conversion, missing-value behavior, and extraction rules. The optimized prompt artifact is accepted only when its stored profile digest matches the selected profile.
+
+## Run P1 feature extraction
+
+Single report with Qwen3-8B through Ollama:
+
+```bash
+structured-report extract text examples/rectal_mri.yaml \
+  --input deidentified_report.txt \
+  --prompt examples/rectal_mri.optimized.prompt.yaml \
+  --provider ollama \
+  --model qwen3:8b \
+  --base-url http://localhost:11434/v1
+```
+
+The same command for DeepSeek-R1-8B changes only the explicit model identifier:
+
+```bash
+structured-report extract text examples/rectal_mri.yaml \
+  --input deidentified_report.txt \
+  --prompt examples/rectal_mri.optimized.prompt.yaml \
+  --provider ollama \
+  --model deepseek-r1:8b \
+  --base-url http://localhost:11434/v1
+```
+
+Batch Excel input must contain an identifier column and a report-text column. Input data are never committed to this repository.
+
+```bash
+structured-report extract excel examples/rectal_mri.yaml \
+  --input private_data/reports.xlsx \
+  --output outputs/qwen3_features.xlsx \
+  --checkpoint checkpoints/qwen3_features.ckpt.json \
+  --error-log logs/qwen3_features.errors.jsonl \
+  --prompt examples/rectal_mri.optimized.prompt.yaml \
+  --sheet-name Sheet1 \
+  --id-column patient_id \
+  --report-column Report \
+  --provider ollama \
+  --model qwen3:8b \
+  --base-url http://localhost:11434/v1
+```
+
+## Run DeepSeek-Reasoner
+
+Keep the key in an environment variable. Never place credentials in scripts, notebooks, shell history, checkpoints, or Git commits.
+
+```bash
+export DEEPSEEK_API_KEY='replace-with-a-new-key'
+
+structured-report extract text examples/rectal_mri.yaml \
+  --input deidentified_report.txt \
+  --prompt examples/rectal_mri.optimized.prompt.yaml \
+  --provider deepseek \
+  --model deepseek-reasoner \
+  --base-url https://api.deepseek.com
+```
+
+## Risk-stratification inputs
+
+Use `examples/rectal_mri_esmo.yaml` for a single ESMO risk output. For P3, supply the original report. For P2, supply the P1 structured report rendered as text. The deterministic feature-to-risk implementation used in the revised analysis is in `analysis/revision_figures.R` (`classify_esmo_rule`).
+
+## Revised statistical analysis
+
+`analysis/revision_figures.R` is the main study-analysis entry point. The revised methods are:
+
+- **Primary analysis set:** intention-to-diagnose; missing or invalid model outputs are retained and counted as incorrect.
+- **Categorical feature extraction:** accuracy and feature-level macro-F1 for the six categorical fields; failure rates are reported separately.
+- **Tumor length:** availability, MAE, median absolute error, RMSE, concordance correlation coefficient, Bland-Altman limits, and clinically defined absolute-error thresholds.
+- **Risk stratification:** accuracy, macro-F1, weighted F1, class-specific precision/recall/F1, and failure rate across all 15 pipelines.
+- **Uncertainty:** patient-level nonparametric bootstrap with 2,000 resamples and seed `20260621`; percentile 95% confidence intervals.
+- **Paired comparisons:** paired bootstrap macro-F1 differences and exact McNemar tests for correctness; multiplicity is controlled with Holm adjustment within cohort.
+- **Ordinal agreement:** quadratic weighted kappa; the dedicated severity analysis treats invalid/missing outputs as maximum disagreement where stated.
+- **Error severity:** adjacent one-level error, two-level error, and invalid/missing output.
+- **Repeatability:** first- and second-run outputs are paired by patient identifier; identical input text is audited separately; exact agreement is reported per field, across all feature-level outputs, and for complete seven-field cases.
+- **Reader study:** paired timing and diagnostic comparisons using the prespecified reader-study files; reader time is not used as a substitute for LLM inference latency.
+
+`analysis/statistical_methods.R` contains dependency-free reference implementations of the main estimands and tests. `analysis/test_statistical_methods.R` exercises them on synthetic data.
+
+See `analysis/README.md` for expected private input files and script-to-output mapping. Because patient-level data cannot be publicly released, the full study scripts will stop when the required private inputs are absent.
+
+## Runtime benchmark
+
+Inference latency was not reconstructed from reader-study timing. To measure the deployed pipeline directly, place de-identified reports as one `.txt` file per case and run:
+
+```bash
+python scripts/benchmark_ollama.py \
+  --input-dir private_data/benchmark_reports \
+  --profile examples/rectal_mri.yaml \
+  --prompt examples/rectal_mri.optimized.prompt.yaml \
+  --model qwen3:8b \
+  --warmup 3 \
+  --output outputs/qwen3_latency.csv
+```
+
+The CSV contains only a sequence number, SHA-256 report digest, latency, success flag, and error type. If this is run after the original experiment, describe it as a **post hoc runtime benchmark**, report the benchmark date and environment snapshot, and summarize latency with median and interquartile range.
+
+## Data governance
+
+- Use only de-identified reports on systems approved by the relevant institution.
+- Do not commit source reports, patient identifiers, model outputs derived from protected health information, credentials, checkpoints, or logs.
+- Error messages redact report text and strings matching common API-key formats, but this is not a substitute for institutional security review.
+- Local inference reduces external data transfer; it does not by itself prove privacy or security.
+
+## Legacy code
+
+The former repository version contained ad hoc chat/parsing scripts and an exploratory logistic-regression/200-seed analysis. Those files are intentionally absent from the current tree because they do not represent the revised manuscript. They remain available in Git history for audit purposes.
+
+## License and citation
+
+Model weights and hosted APIs remain subject to their providers' licenses and terms. Cite the associated manuscript and this repository commit when reusing the code. No clinical-performance claim should be generalized beyond the study cohorts without independent validation.
