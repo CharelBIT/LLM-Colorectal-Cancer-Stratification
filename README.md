@@ -15,9 +15,10 @@ The repository provides:
 - locked prompt artifacts and profile digests;
 - current R scripts for feature extraction, risk stratification, reader analyses, tumor-length agreement, error severity, and two-run repeatability;
 - a privacy-preserving Ollama latency benchmark and environment-capture script; and
-- unit tests using synthetic inputs only.
+- unit tests using synthetic inputs only; and
+- per-case and summary result tables (`results/`) backing the revised manuscript's tables and figures.
 
-Patient reports, identifiers, labels, model outputs, and API credentials are not included.
+Patient reports, direct identifiers, dates, and API credentials are not included. The tables under `results/` use re-encoded numeric case identifiers only and contain no report text.
 
 ## Study workflow
 
@@ -44,6 +45,7 @@ examples/               Rectal MRI profiles and locked prompt artifacts
 tests/                  Synthetic unit tests
 analysis/               Revised statistical and figure-generation scripts
 scripts/                Safe invocation, environment, and timing utilities
+results/                Revised-analysis outputs (per-case and summary CSV tables)
 pyproject.toml           Package definition
 requirements.txt        Python/test dependencies
 ```
@@ -111,7 +113,7 @@ Single report with Qwen3-8B through Ollama:
 ```bash
 structured-report extract text examples/rectal_mri.yaml \
   --input deidentified_report.txt \
-  --prompt examples/rectal_mri.optimized.prompt.yaml \
+  --prompt examples/rectal_mri.yaml \
   --provider ollama \
   --model qwen3:8b \
   --base-url http://localhost:11434/v1
@@ -122,7 +124,7 @@ The same command for DeepSeek-R1-8B changes only the explicit model identifier:
 ```bash
 structured-report extract text examples/rectal_mri.yaml \
   --input deidentified_report.txt \
-  --prompt examples/rectal_mri.optimized.prompt.yaml \
+  --prompt examples/rectal_mri.yaml \
   --provider ollama \
   --model deepseek-r1:8b \
   --base-url http://localhost:11434/v1
@@ -136,7 +138,7 @@ structured-report extract excel examples/rectal_mri.yaml \
   --output outputs/qwen3_features.xlsx \
   --checkpoint checkpoints/qwen3_features.ckpt.json \
   --error-log logs/qwen3_features.errors.jsonl \
-  --prompt examples/rectal_mri.optimized.prompt.yaml \
+  --prompt examples/rectal_mri.yaml \
   --sheet-name Sheet1 \
   --id-column patient_id \
   --report-column Report \
@@ -154,7 +156,7 @@ export DEEPSEEK_API_KEY='replace-with-a-new-key'
 
 structured-report extract text examples/rectal_mri.yaml \
   --input deidentified_report.txt \
-  --prompt examples/rectal_mri.optimized.prompt.yaml \
+  --prompt examples/rectal_mri.yaml \
   --provider deepseek \
   --model deepseek-reasoner \
   --base-url https://api.deepseek.com
@@ -163,6 +165,22 @@ structured-report extract text examples/rectal_mri.yaml \
 ## Risk-stratification inputs
 
 Use `examples/rectal_mri_esmo.yaml` for a single ESMO risk output. For P3, supply the original report. For P2, supply the P1 structured report rendered as text. The deterministic feature-to-risk implementation used in the revised analysis is in `analysis/revision_figures.R` (`classify_esmo_rule`).
+
+## Revised-analysis outputs (`results/`)
+
+The `results/` directory contains the CSV tables backing the revised tables and figures. All files use re-encoded numeric case identifiers only (`1`, `2`, ...); no report text, dates, or direct identifiers are included.
+
+| Path | Contents |
+|---|---|
+| `results/feature_extraction/feature_categorical_case_predictions.csv` | Per-case categorical feature-extraction outputs for all models and cohorts (source of Table 2) |
+| `results/risk_stratification/risk_case_predictions.csv` | Per-case ESMO risk predictions for the 15 workflows (source of Tables 3 and 4) |
+| `results/risk_stratification/risk_pairwise_comparisons_177_dual_metric.csv` | Paired-bootstrap comparisons versus FE-DeepSeek-Reasoner + rule on the locked 177-case external cohort, macro-F1 and weighted-F1 (source of the Table 3 P-value columns) |
+| `results/risk_stratification/risk_pairwise_comparisons_low_quality_external_excluded.csv` | Macro-F1 pairwise comparisons (earlier release of the same analysis) |
+| `results/tumor_length/fig3_cases_fixed.csv` | Per-case tumor-length predictions versus reference (source of Figure 3) |
+| `results/tumor_length/fig3_metrics_fixed.csv` | Tumor-length agreement metrics (Figure 3) |
+| `results/repeatability/llm_fe_repeat_consistency_summary.csv` | Two-run same-input test-retest summary (Supplementary Table 2) |
+| `results/repeatability/llm_fe_repeat_consistency_by_feature.csv` | Two-run agreement by feature |
+| `results/repeatability/SuppFig_LLM_FE_test_retest_agreement_case_source.csv` | Per-case two-run agreement long table (Supplementary Figure 3 source) |
 
 ## Revised statistical analysis
 
@@ -191,7 +209,7 @@ Inference latency was not reconstructed from reader-study timing. To measure the
 python scripts/benchmark_ollama.py \
   --input-dir private_data/benchmark_reports \
   --profile examples/rectal_mri.yaml \
-  --prompt examples/rectal_mri.optimized.prompt.yaml \
+  --prompt examples/rectal_mri.yaml \
   --model qwen3:8b \
   --warmup 3 \
   --output outputs/qwen3_latency.csv
