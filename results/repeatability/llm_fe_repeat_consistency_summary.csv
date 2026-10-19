@@ -1,0 +1,25 @@
+Model,Subset,Metric,Numerator,Denominator,Percent,Percent_95CI_low,Percent_95CI_high,Note
+DeepSeek-R1-8B,All cases,Case-level exact agreement across all 7 features,9,225,4.0,2.1184481988475468,7.425914493669515,
+DeepSeek-R1-8B,All cases,Cell-level exact agreement across all 7 features,1086,1575,68.95238095238095,66.6235292431519,71.18900707356765,
+DeepSeek-R1-8B,All cases,Categorical feature-cell agreement excluding length,974,1350,72.14814814814815,69.69664474172917,74.47396298370617,
+DeepSeek-R1-8B,All cases,Tumor length exact agreement,112,225,49.77777777777778,43.30342488247106,56.25959136242032,Encoded millimeter value exact match
+DeepSeek-R1-8B,AGENT-filtered,Case-level exact agreement across all 7 features,8,180,4.444444444444445,2.2690093453176887,8.523691576429277,
+DeepSeek-R1-8B,AGENT-filtered,Cell-level exact agreement across all 7 features,874,1260,69.36507936507937,66.7640930783938,71.84834494491324,
+DeepSeek-R1-8B,AGENT-filtered,Categorical feature-cell agreement excluding length,781,1080,72.31481481481481,69.57074471738979,74.90070413495935,
+DeepSeek-R1-8B,AGENT-filtered,Tumor length exact agreement,93,180,51.66666666666667,44.408135790723215,58.85554588287142,Encoded millimeter value exact match
+DeepSeek-Reasoner,All cases,Case-level exact agreement across all 7 features,0,225,0.0,1.734723475976807e-16,1.6786551005620236,
+DeepSeek-Reasoner,All cases,Cell-level exact agreement across all 7 features,742,1575,47.11111111111111,44.65593340818457,49.58034665074091,
+DeepSeek-Reasoner,All cases,Categorical feature-cell agreement excluding length,725,1350,53.70370370370371,51.03710436643477,56.34928488531027,
+DeepSeek-Reasoner,All cases,Tumor length exact agreement,17,225,7.555555555555555,4.7705468361644305,11.765555938090444,Encoded millimeter value exact match
+DeepSeek-Reasoner,AGENT-filtered,Case-level exact agreement across all 7 features,0,180,0.0,0.0,2.089549792161305,
+DeepSeek-Reasoner,AGENT-filtered,Cell-level exact agreement across all 7 features,596,1260,47.3015873015873,44.55720665357529,50.0623716546524,
+DeepSeek-Reasoner,AGENT-filtered,Categorical feature-cell agreement excluding length,584,1080,54.074074074074076,51.092796140198395,57.026472529940044,
+DeepSeek-Reasoner,AGENT-filtered,Tumor length exact agreement,12,180,6.666666666666667,3.854407493570259,11.289868992969538,Encoded millimeter value exact match
+Qwen3-8B,All cases,Case-level exact agreement across all 7 features,93,225,41.333333333333336,35.0970704275392,47.860563123224885,
+Qwen3-8B,All cases,Cell-level exact agreement across all 7 features,1386,1575,88.0,86.30196230994036,89.51312306880892,
+Qwen3-8B,All cases,Categorical feature-cell agreement excluding length,1188,1350,88.0,86.15782565698584,89.62652806591828,
+Qwen3-8B,All cases,Tumor length exact agreement,198,225,88.0,83.10376629422355,91.62045582934931,Encoded millimeter value exact match
+Qwen3-8B,AGENT-filtered,Case-level exact agreement across all 7 features,86,180,47.77777777777778,40.6035672798451,55.04485715536206,
+Qwen3-8B,AGENT-filtered,Cell-level exact agreement across all 7 features,1129,1260,89.60317460317461,87.79577256770366,91.16982814389554,
+Qwen3-8B,AGENT-filtered,Categorical feature-cell agreement excluding length,969,1080,89.72222222222223,87.76810097058602,91.39476856326375,
+Qwen3-8B,AGENT-filtered,Tumor length exact agreement,160,180,88.88888888888889,83.46132660873799,92.69124577513652,Encoded millimeter value exact match

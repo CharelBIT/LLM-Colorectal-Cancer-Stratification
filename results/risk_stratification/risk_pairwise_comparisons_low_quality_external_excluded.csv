@@ -1,0 +1,29 @@
+﻿cohort,comparator_key,comparator_label,comparator_family,reference_key,reference_label,macro_f1_difference,diff_low,diff_high,bootstrap_p_two_sided,mcnemar_p,bootstrap_p_holm,mcnemar_p_holm
+Internal,dsr1_direct,DeepSeek-R1-8B direct,Direct,reasoner_rule,DeepSeek-Reasoner + rule,-0.87393432009312,-0.917065048629056,-0.825565737126071,0.0,2.67276471009222e-51,0.0,3.74187059412911e-50
+Internal,dsr1_rule,DeepSeek-R1-8B + rule,Rule,reasoner_rule,DeepSeek-Reasoner + rule,-0.248151672042431,-0.324706072147663,-0.177593459807042,0.0,4.32210722073333e-10,0.0,4.32210722073334e-09
+Internal,dsr1_to_dsr1,DeepSeek-R1-8B -> DeepSeek-R1-8B,Two-stage,reasoner_rule,DeepSeek-Reasoner + rule,-0.353429114881485,-0.435445938300194,-0.275055150926323,0.0,5.3750958445667103e-14,0.0,6.45011501348005e-13
+Internal,dsr1_to_qwen3,DeepSeek-R1-8B -> Qwen3-8B,Two-stage,reasoner_rule,DeepSeek-Reasoner + rule,-0.257689821449362,-0.334989923712037,-0.184800709151222,0.0,4.32210722073333e-10,0.0,4.32210722073334e-09
+Internal,dsr1_to_reasoner,DeepSeek-R1-8B -> DeepSeek-Reasoner,Two-stage,reasoner_rule,DeepSeek-Reasoner + rule,-0.244848272258374,-0.323541624725563,-0.170745652817655,0.0,2.9864416504002404e-09,0.0,2.09050915528017e-08
+Internal,qwen3_direct,Qwen3-8B direct,Direct,reasoner_rule,DeepSeek-Reasoner + rule,-0.397626323244842,-0.483541730162278,-0.31462894122349,0.0,5.39664538067335e-16,0.0,7.015638994875361e-15
+Internal,qwen3_rule,Qwen3-8B + rule,Rule,reasoner_rule,DeepSeek-Reasoner + rule,-0.011146563187716,-0.0506778681467962,0.0287999503174339,0.579,1.0,1.0,1.0
+Internal,qwen3_to_dsr1,Qwen3-8B -> DeepSeek-R1-8B,Two-stage,reasoner_rule,DeepSeek-Reasoner + rule,-0.287870676134739,-0.36663953058567,-0.214263975863332,0.0,7.67191827427683e-10,0.0,6.13753461942147e-09
+Internal,qwen3_to_qwen3,Qwen3-8B -> Qwen3-8B,Two-stage,reasoner_rule,DeepSeek-Reasoner + rule,-0.0314657472170236,-0.0848918619202799,0.0178312909166016,0.218,0.831811904907227,0.872,1.0
+Internal,qwen3_to_reasoner,Qwen3-8B -> DeepSeek-Reasoner,Two-stage,reasoner_rule,DeepSeek-Reasoner + rule,-0.0168792227588601,-0.0659844029865319,0.0262591164094911,0.442,1.0,1.0,1.0
+Internal,reasoner_direct,DeepSeek-Reasoner direct,Direct,reasoner_rule,DeepSeek-Reasoner + rule,-0.323241444039676,-0.40851956449815,-0.242679886734608,0.0,5.1542088082465494e-11,0.0,5.6696296890712e-10
+Internal,reasoner_to_dsr1,DeepSeek-Reasoner -> DeepSeek-R1-8B,Two-stage,reasoner_rule,DeepSeek-Reasoner + rule,-0.228340333594554,-0.308958518443818,-0.150638978585917,0.0,5.55052088913046e-06,0.0,3.33031253347827e-05
+Internal,reasoner_to_qwen3,DeepSeek-Reasoner -> Qwen3-8B,Two-stage,reasoner_rule,DeepSeek-Reasoner + rule,-0.0084887623593114,-0.03513552843627,0.0157057095899952,0.486,1.0,1.0,1.0
+Internal,reasoner_to_reasoner,DeepSeek-Reasoner -> DeepSeek-Reasoner,Two-stage,reasoner_rule,DeepSeek-Reasoner + rule,-0.0319084012056159,-0.0657353585326731,-0.0036268801091056,0.03,0.625,0.15,1.0
+External,qwen3_rule,Qwen3-8B + rule,Rule,reasoner_rule,DeepSeek-Reasoner + rule,-0.0777334965229703,-0.1539094460619777,-0.0007795016548592,0.048,0.2558750795433298,0.144,0.5117501590866596
+External,dsr1_rule,DeepSeek-R1-8B + rule,Rule,reasoner_rule,DeepSeek-Reasoner + rule,-0.4525325778917261,-0.537898623745196,-0.3667320765432548,0.0,9.995152261577009e-16,0.0,9.995152261577007e-15
+External,qwen3_direct,Qwen3-8B direct,Direct,reasoner_rule,DeepSeek-Reasoner + rule,-0.3329293660252538,-0.4243553937720112,-0.2488536126344871,0.0,1.3765197153783532e-09,0.0,8.27949367366524e-09
+External,dsr1_direct,DeepSeek-R1-8B direct,Direct,reasoner_rule,DeepSeek-Reasoner + rule,-0.742537433326907,-0.8232749733473621,-0.6590576042126357,0.0,2.40619761906143e-40,0.0,2.887437142873716e-39
+External,reasoner_direct,DeepSeek-Reasoner direct,Direct,reasoner_rule,DeepSeek-Reasoner + rule,-0.3483788318379748,-0.4199688577518481,-0.2702823973344348,0.0,3.0655256978706635e-12,0.0,2.4524205582965308e-11
+External,qwen3_to_qwen3,Qwen3-8B -> Qwen3-8B,Two-stage,reasoner_rule,DeepSeek-Reasoner + rule,-0.2408263598612696,-0.3224741686539139,-0.1609759650785127,0.0,1.4737715885004832e-05,0.0,5.895086354001933e-05
+External,qwen3_to_dsr1,Qwen3-8B -> DeepSeek-R1-8B,Two-stage,reasoner_rule,DeepSeek-Reasoner + rule,-0.7777392685287422,-0.854160943861934,-0.6994021602035382,0.0,1.5871106406942878e-41,0.0,2.063243832902574e-40
+External,qwen3_to_reasoner,Qwen3-8B -> DeepSeek-Reasoner,Two-stage,reasoner_rule,DeepSeek-Reasoner + rule,-0.0642130286867129,-0.1391232065162188,0.0083702768893416,0.067,0.1538599441628321,0.144,0.4615798324884963
+External,dsr1_to_qwen3,DeepSeek-R1-8B -> Qwen3-8B,Two-stage,reasoner_rule,DeepSeek-Reasoner + rule,-0.311294432388346,-0.3936091161351183,-0.2308194082977093,0.0,1.1827848105236058e-09,0.0,8.27949367366524e-09
+External,dsr1_to_dsr1,DeepSeek-R1-8B -> DeepSeek-R1-8B,Two-stage,reasoner_rule,DeepSeek-Reasoner + rule,-0.7468415018158279,-0.8097416382746409,-0.6847730846367591,0.0,3.145365743411199e-39,0.0,3.459902317752319e-38
+External,dsr1_to_reasoner,DeepSeek-R1-8B -> DeepSeek-Reasoner,Two-stage,reasoner_rule,DeepSeek-Reasoner + rule,-0.4528215285277918,-0.5394460429745079,-0.365500427610272,0.0,5.021388874534169e-15,0.0,4.5192499870807517e-14
+External,reasoner_to_qwen3,DeepSeek-Reasoner -> Qwen3-8B,Two-stage,reasoner_rule,DeepSeek-Reasoner + rule,-0.3366020918794559,-0.4058690232539493,-0.2599734456334269,0.0,1.0087482138487759e-07,0.0,5.043741069243879e-07
+External,reasoner_to_dsr1,DeepSeek-Reasoner -> DeepSeek-R1-8B,Two-stage,reasoner_rule,DeepSeek-Reasoner + rule,-0.7962380428137127,-0.8581687191036511,-0.7269983102004645,0.0,4.484155085839416e-44,0.0,6.277817120175181e-43
+External,reasoner_to_reasoner,DeepSeek-Reasoner -> DeepSeek-Reasoner,Two-stage,reasoner_rule,DeepSeek-Reasoner + rule,-0.004741829155114,-0.0277481176112407,0.0152410534465239,0.668,0.375,0.668,0.5117501590866596
