@@ -164,7 +164,16 @@ structured-report extract text examples/rectal_mri.yaml \
 
 ## Risk-stratification inputs
 
-Use `examples/rectal_mri_esmo.yaml` for a single ESMO risk output. For P3, supply the original report. For P2, supply the P1 structured report rendered as text. The deterministic feature-to-risk implementation used in the revised analysis is in `analysis/revision_figures.R` (`classify_esmo_rule`).
+Use `examples/rectal_mri_esmo.yaml` for a single ESMO risk output. For P3, supply the original report. For P2, supply the P1 structured report rendered as text.
+
+### Deterministic feature-to-risk mapping
+
+The mapping is implemented twice.
+
+- `scripts/calc_esmo_from_fe.py` is the script that produced the rule-based predictions reported in the manuscript (June 2026, archived unchanged). It needs pandas in addition to the packages listed in `requirements.txt`.
+- `scripts/esmo_rule.py` is a reference implementation written in December 2026 from the rule set in Supplementary Material S4.2. It is not the script that produced the reported predictions; it reproduces `calc_esmo_from_fe.py` on the archived extraction outputs (0 differences in 6,384 cases) and is covered by `tests/test_esmo_rule.py`. Run it as `python scripts/esmo_rule.py features.xlsx` to write `features_ESMO.xlsx`.
+
+Both use the conventions described in S4.2: an empty or `None` value of the four binary findings (intramesorectal nodes, extramesorectal nodes, CRM, EMVI) is scored as negative; an unassessable output is produced only when the T category cannot be determined; and the original report text is consulted with fixed keyword rules only when the P1 output lacks the T category or the tumour location (`--no-report-fallback` disables this). The function `classify_esmo_rule` in `analysis/revision_figures.R` is an R port of the same logic that was used to audit the reference labels.
 
 ## Revised-analysis outputs (`results/`)
 
