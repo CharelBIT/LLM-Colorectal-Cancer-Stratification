@@ -3,9 +3,13 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from datetime import datetime, timezone
+from pathlib import Path
 from string import Formatter
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+import yaml
+from pydantic import BaseModel, ConfigDict, Field
 
 from .profile import FieldDefinition, ReportProfile
 
@@ -97,3 +101,43 @@ def compile_default_prompt(profile: ReportProfile) -> PromptBundle:
     )
     validate_prompt_bundle(profile, bundle)
     return bundle
+
+
+class PromptArtifact(BaseModel):
+    """A saved prompt file together with the profile it was written for."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    version: Literal[1]
+    profile_digest: str
+    provider: str
+    model: str
+    base_url: str
+    system_prompt: str
+    user_prompt: str
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc)
+    )
+
+    def bundle(self) -> PromptBundle:
+        return PromptBundle(
+            system_prompt=self.system_prompt,
+            user_prompt=self.user_prompt,
+        )
+
+    def prompt_digest(self) -> str:
+        return self.bundle().digest()
+
+
+def load_prompt_artifact(path: str | Path, *, profile: ReportProfile) -> PromptArtifact:
+    source = Path(path)
+    text = source.read_text(encoding="utf-8")
+    if source.suffix.lower() in {".yaml", ".yml"}:
+        payload = yaml.safe_load(text)
+        artifact = PromptArtifact.model_validate(payload)
+    else:
+        artifact = PromptArtifact.model_validate_json(text)
+    if artifact.profile_digest != profile.digest():
+        raise ValueError("prompt artifact belongs to a different profile")
+    validate_prompt_bundle(profile, artifact.bundle())
+    return artifact

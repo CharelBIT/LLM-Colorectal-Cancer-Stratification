@@ -24,8 +24,5 @@ logs/
 *.jsonl
 *.ckpt.json
 
-# Keep repository-owned prompt JSON artifacts.
-!examples/*.json
-
-# Revised-analysis result tables are part of the release (re-encoded identifiers only)
-!results/**/*.csv
+# No patient-level inputs, model outputs, or result tables are distributed;
+# tabular derivatives are available from the corresponding author on request.
