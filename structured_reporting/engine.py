@@ -8,9 +8,8 @@ from langchain_core.messages import SystemMessage
 from langchain_core.prompts import ChatPromptTemplate, HumanMessagePromptTemplate
 from langchain_openai import ChatOpenAI
 
-from .optimizer import PromptArtifact
 from .profile import ReportProfile
-from .prompt import PromptBundle, compile_default_prompt, validate_prompt_bundle
+from .prompt import PromptArtifact, PromptBundle, compile_default_prompt, validate_prompt_bundle
 from .providers import ProviderConfig
 from .schema import compile_schema
 

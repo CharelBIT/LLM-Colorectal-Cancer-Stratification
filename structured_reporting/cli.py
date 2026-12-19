@@ -16,13 +16,8 @@ from .batch import (
 )
 from .engine import create_live_engine
 from .excel import ExcelAdapter
-from .optimizer import (
-    load_prompt_artifact,
-    optimize_prompt,
-    save_prompt_artifact,
-)
 from .profile import load_profile
-from .prompt import compile_default_prompt
+from .prompt import compile_default_prompt, load_prompt_artifact
 from .providers import resolve_provider_config
 from .schema import compile_schema
 
@@ -62,11 +57,6 @@ def build_argument_parser() -> argparse.ArgumentParser:
     default = prompt_commands.add_parser("default")
     default.add_argument("profile", type=Path)
     default.add_argument("--output", type=Path)
-    optimize = prompt_commands.add_parser("optimize")
-    optimize.add_argument("profile", type=Path)
-    optimize.add_argument("--output", required=True, type=Path)
-    optimize.add_argument("--examples", type=Path)
-    _add_provider_arguments(optimize)
 
     extract_group = groups.add_parser("extract", help="Extract structured reports")
     extract_commands = extract_group.add_subparsers(dest="command", required=True)
@@ -119,18 +109,6 @@ def _write_json_or_print(path: Path | None, payload: Any) -> None:
     path.write_text(text, encoding="utf-8")
 
 
-def _load_examples(path: Path | None) -> list[dict[str, Any]] | None:
-    if path is None:
-        return None
-    text = path.read_text(encoding="utf-8")
-    payload = json.loads(text) if path.suffix.lower() == ".json" else yaml.safe_load(text)
-    if isinstance(payload, dict):
-        payload = payload.get("examples")
-    if not isinstance(payload, list):
-        raise ValueError("examples file must contain a list")
-    return payload
-
-
 def _load_mapping_file(path: Path) -> dict[str, Any] | None:
     try:
         text = path.read_text(encoding="utf-8")
@@ -149,8 +127,8 @@ def _load_profile_for_cli(path: Path, parser: argparse.ArgumentParser):
             parser.error(
                 "The first argument must be a Profile file, but this file looks "
                 "like a prompt artifact. Pass the Profile as the positional "
-                "argument and the optimized prompt with --prompt.\n"
-                f"Example: structured-report extract excel examples/rectal_mri_esmo.yaml "
+                "argument and the prompt file with --prompt.\n"
+                f"Example: structured-report extract excel <profile.yaml> "
                 f"--prompt {path} --input <input.xlsx> --output <output.xlsx> "
                 f"--checkpoint <checkpoint.json>"
             )
@@ -175,16 +153,6 @@ def main(argv: list[str] | None = None) -> int:
     if args.group == "prompt" and args.command == "default":
         bundle = compile_default_prompt(profile)
         _write_json_or_print(args.output, bundle.model_dump())
-        return 0
-
-    if args.group == "prompt" and args.command == "optimize":
-        artifact = optimize_prompt(
-            profile,
-            config=_provider_config(args),
-            examples=_load_examples(args.examples),
-        )
-        save_prompt_artifact(args.output, artifact)
-        print(f"Saved optimized prompt: {args.output}")
         return 0
 
     prompt = _selected_prompt(profile, args.prompt)
