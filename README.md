@@ -15,10 +15,11 @@ scripts/                Rule-based risk mapping and environment capture
 
 ## Prompts
 
-- `examples/rectal_mri.optimized.prompt.yaml` — feature extraction (S2, 提示词1)
-- `examples/rectal_mri_esmo.optimized.prompt.yaml` — ESMO risk stratification (S2, 提示词3)
+- `examples/prompt_P1.yaml` — P1 feature extraction from the original report (S2, 提示词1)
+- `examples/prompt_P2.yaml` — P2 risk stratification from the structured report (S2, 提示词2)
+- `examples/prompt_P3.yaml` — P3 risk stratification from the original report (S2, 提示词3)
 
-Each file contains a system prompt and a user prompt; the report text is inserted at `{report}`.
+Each file contains a system prompt and a user prompt; the input text is inserted at `{report}`.
 
 ## Models
 
@@ -35,7 +36,7 @@ python3 -m pip install -e .        # Python >= 3.10
 
 structured-report extract excel <profile.yaml> \
   --input reports.xlsx --output features.xlsx \
-  --prompt examples/rectal_mri.optimized.prompt.yaml \
+  --prompt examples/prompt_P1.yaml \
   --provider ollama --model qwen3:8b --base-url http://localhost:11434/v1 \
   --id-column patient_id --report-column Report
 ```
