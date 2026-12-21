@@ -6,4 +6,4 @@
 - `esmo_kappa_severity_redesign.R` — reader/model agreement and error severity
 - `llm_fe_repeatability_supplement.R` — two-run agreement audit
 
-Scripts read the de-identified study workbooks from `内部数据/prepared_data/` and `外部验证/prepared_data/` and write to `output/revision_figures/`; those inputs are not distributed. Seed 20260621; 2,000 patient-level bootstrap resamples; intention-to-diagnose scoring.
+Scripts read the study workbooks from `内部数据/prepared_data/` and `外部验证/prepared_data/` and write to `output/revision_figures/`. Seed 20260621; 2,000 patient-level bootstrap resamples; intention-to-diagnose scoring.

@@ -2,8 +2,6 @@
 
 Research code for LLM-based structured feature extraction and ESMO risk stratification from free-text rectal MRI reports. Research software only; not for clinical use.
 
-No data are stored in this repository (no reports, model outputs, or result tables). De-identified tabular derivatives are available from the corresponding author upon reasonable request.
-
 ## Layout
 
 ```text
@@ -41,7 +39,7 @@ structured-report extract excel <profile.yaml> \
   --id-column patient_id --report-column Report
 ```
 
-A profile YAML (field definitions) is required and is not distributed; a prompt file is accepted only with a profile covering the same fields.
+A profile YAML (field definitions) is required; a prompt file is accepted only with a profile covering the same fields.
 
 ## Risk mapping from extracted features
 

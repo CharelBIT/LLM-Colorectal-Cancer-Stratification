@@ -11,7 +11,7 @@ venv/
 *.key
 *.pem
 
-# Patient-level inputs and generated artifacts are not distributed.
+# data and generated artifacts
 data/
 private_data/
 outputs/
@@ -23,6 +23,3 @@ logs/
 *.csv
 *.jsonl
 *.ckpt.json
-
-# No patient-level inputs, model outputs, or result tables are distributed;
-# tabular derivatives are available from the corresponding author on request.
