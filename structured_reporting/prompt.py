@@ -129,14 +129,15 @@ class PromptArtifact(BaseModel):
         return self.bundle().digest()
 
 
-def load_prompt_artifact(path: str | Path, *, profile: ReportProfile) -> PromptArtifact:
+def load_prompt_artifact(path: str | Path, *, profile: ReportProfile) -> PromptBundle | PromptArtifact:
     source = Path(path)
     text = source.read_text(encoding="utf-8")
-    if source.suffix.lower() in {".yaml", ".yml"}:
-        payload = yaml.safe_load(text)
-        artifact = PromptArtifact.model_validate(payload)
-    else:
-        artifact = PromptArtifact.model_validate_json(text)
+    payload = yaml.safe_load(text) if source.suffix.lower() in {".yaml", ".yml"} else json.loads(text)
+    if isinstance(payload, dict) and set(payload) <= {"system_prompt", "user_prompt"}:
+        bundle = PromptBundle.model_validate(payload)
+        validate_prompt_bundle(profile, bundle)
+        return bundle
+    artifact = PromptArtifact.model_validate(payload)
     if artifact.profile_digest != profile.digest():
         raise ValueError("prompt artifact belongs to a different profile")
     validate_prompt_bundle(profile, artifact.bundle())
