@@ -10,7 +10,7 @@ No data are stored in this repository (no reports, model outputs, or result tabl
 structured_reporting/   Python package and CLI (extraction pipeline)
 examples/               Prompt files (texts follow Supplementary Material S2)
 analysis/               R analysis scripts
-scripts/                Rule-based risk mapping and environment capture
+scripts/                Rule-based risk mapping
 ```
 
 ## Prompts
@@ -47,7 +47,3 @@ A profile YAML (field definitions) is required and is not distributed; a prompt 
 
 - `scripts/calc_esmo_from_fe.py` — produced the rule-based predictions reported in the manuscript (archived unchanged).
 - `scripts/esmo_rule.py` — reference implementation of the same rule set (Supplementary Material S4.2).
-
-```bash
-bash scripts/capture_environment.sh   # record model digests, GPU, driver
-```
