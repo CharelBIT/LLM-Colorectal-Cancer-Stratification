@@ -6,16 +6,16 @@ Research code for LLM-based structured feature extraction and ESMO risk stratifi
 
 ```text
 structured_reporting/   Python package and CLI (extraction pipeline)
-examples/               Prompt files (texts follow Supplementary Material S2)
+examples/               Prompt files (P1–P3)
 analysis/               R analysis scripts
 scripts/                Rule-based risk mapping
 ```
 
 ## Prompts
 
-- `examples/prompt_P1.yaml` — P1 feature extraction from the original report (S2, 提示词1)
-- `examples/prompt_P2.yaml` — P2 risk stratification from the structured report (S2, 提示词2)
-- `examples/prompt_P3.yaml` — P3 risk stratification from the original report (S2, 提示词3)
+- `examples/prompt_P1.yaml` — P1 feature extraction from the original report
+- `examples/prompt_P2.yaml` — P2 risk stratification from the structured report
+- `examples/prompt_P3.yaml` — P3 risk stratification from the original report
 
 Each file contains a system prompt and a user prompt; the input text is inserted at `{report}`.
 
@@ -43,5 +43,5 @@ A profile YAML (field definitions) is required; a prompt file is accepted only w
 
 ## Risk mapping from extracted features
 
-- `scripts/calc_esmo_from_fe.py` — produced the rule-based predictions reported in the manuscript (archived unchanged).
-- `scripts/esmo_rule.py` — reference implementation of the same rule set (Supplementary Material S4.2).
+- `scripts/calc_esmo_from_fe.py` — rule-based risk mapping used in the study.
+- `scripts/esmo_rule.py` — reference implementation of the same rule set.

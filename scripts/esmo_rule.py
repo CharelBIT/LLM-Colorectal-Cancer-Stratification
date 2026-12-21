@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reference implementation of the ESMO-adapted risk rule set in Supplementary Material S4.2 (written December 2026; not the script that produced the reported predictions)."""
+"""Reference implementation of the ESMO-adapted risk rule set."""
 
 from __future__ import annotations
 
