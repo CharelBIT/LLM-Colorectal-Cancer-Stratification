@@ -1,73 +1,5 @@
 #!/usr/bin/env python3
-"""Assign the three-tier risk category from extracted rectal MRI findings.
-
-This is a reference implementation of the risk-stratification decision tree described
-in Supplementary Material S4.2 of the manuscript (European Radiology, EURA-D-26-01296).
-
-Provenance
-----------
-This file was written in December 2026 from the published rule set. It is NOT the
-script that produced the rule-based predictions reported in the manuscript. Those
-predictions were produced by ``calc_esmo_from_fe.py`` (June 2026), which is archived
-unchanged next to this file as ``scripts/calc_esmo_from_fe.py``. ``esmo_rule.py``
-re-implements the same logic with the same conventions; see "Equivalence" below for
-how it was checked against the original script.
-
-Rules (first match wins)
-------------------------
-1. High risk: T4, or EMVI positive, or CRM positive, or extramesorectal nodes positive.
-2. Intermediate risk (if not high risk): tumour in the lower or mid-lower rectum with
-   T2 or T3, or intramesorectal nodes positive.
-3. Low risk (if neither applies): T1 with negative nodes, EMVI and CRM at any site, or
-   T2/T3 at a non-lower site with negative nodes, EMVI and CRM.
-
-Conventions of the implementation as evaluated
-----------------------------------------------
-* Missing values: an empty value or the string ``None`` for the four binary findings
-  (intramesorectal nodes, extramesorectal nodes, CRM, EMVI) is scored as negative, as
-  in the reference standard, where a finding not mentioned in the report is recorded
-  as absent. ``None`` (unassessable) is returned only when the T category cannot be
-  determined, or when a binary finding has a value that is neither positive nor
-  negative.
-* Original report text: when the extracted T category is missing, it is derived from
-  the report text with fixed keyword rules; when the extracted tumour location is
-  missing, "lower rectum" is inferred from the report text (including an anorectal
-  distance of 5 cm or less). The report text is not used for the binary findings.
-  Pass ``use_report_fallback=False`` (or ``--no-report-fallback``) to disable this.
-* "Whole rectum", "low rectum" and "anal canal" count as lower-rectal sites for rule 2.
-* T categories with a suffix: T4b, T4c and T4d count as high risk; T3c, T3d and T4a
-  count as intermediate risk. No suffix was present in any extraction output used for
-  the reported predictions, so these branches did not affect any reported result.
-
-Equivalence
------------
-``esmo_rule.py`` was compared with ``calc_esmo_from_fe.py`` on every archived
-extraction output available to the authors: 28 files covering the first-run,
-second-run and October 2026 re-run outputs of the three models (raw and encoded) and
-the reference-standard extraction, for the internal and external cohorts. Both
-scripts assign the same category in all 6,384 cases, in each of the two modes (with
-and without the report-text fallback): 0 differences. Running this file as a
-command-line tool on the archived extraction files reproduces the archived prediction
-files (225/225 external and 195/195 internal cases, for FE-Qwen+rule and
-FE-DS-R+rule). The archived ``calc_esmo_from_fe.py`` is byte-identical to the script
-of 19 June 2026 kept in the authors' records
-(MD5 2fe480591be16cafbe092da2eca5a04e). ``tests/test_esmo_rule.py`` covers each rule on
-synthetic cases. ``esmo_rule.py`` therefore does not change any reported prediction or
-result; it is provided so that the rule set is readable and testable.
-
-Usage
------
-    python scripts/esmo_rule.py features.xlsx                 # writes features_ESMO.xlsx
-    python scripts/esmo_rule.py features.xlsx --no-report-fallback -o out.xlsx
-    python scripts/esmo_rule.py features.csv                  # CSV input is also accepted
-
-The input needs a ``patient_id`` column, the six feature columns named as in the P1
-output (``肿瘤的位置``, ``肿瘤浸润深度``, ``直肠系膜内淋巴结评估``,
-``直肠系膜外淋巴结评估``, ``CRM受累情况``, ``EMVI受累情况``) and, for the report-text
-fallback, a ``Report`` column. The output keeps ``patient_id`` and a column ``ESMO``
-with ``高危``, ``中危``, ``低危`` or ``None`` (unassessable), in the same format as the
-archived prediction files.
-"""
+"""Reference implementation of the ESMO-adapted risk rule set in Supplementary Material S4.2 (written December 2026; not the script that produced the reported predictions)."""
 
 from __future__ import annotations
 
@@ -158,7 +90,6 @@ _ANORECTAL_DISTANCE_CUT_OFF_CM = 5.0
 
 
 def _text(value: object) -> str:
-    """Blank (None or NaN) becomes an empty string; everything else is stripped text."""
     if value is None:
         return ""
     if isinstance(value, float) and math.isnan(value):
@@ -167,7 +98,6 @@ def _text(value: object) -> str:
 
 
 def _finding_state(value: object, *, blank_as_negative: bool) -> bool | None:
-    """Interpret a binary finding; None means neither positive nor negative."""
     s = _text(value)
     if not s:
         return False if blank_as_negative else None
@@ -192,7 +122,6 @@ def _anorectal_distance_cm(report: str) -> float | None:
 
 
 def t_category(depth_value: object, report: str = "") -> str:
-    """Return T1-T4 (with a lowercase suffix such as 'T3a' if given), or '' if undetermined."""
     depth_text = _text(depth_value).upper().replace(" ", "")
     if depth_text in _ENCODED_T_CATEGORY:
         return _ENCODED_T_CATEGORY[depth_text]
@@ -215,7 +144,6 @@ def t_category(depth_value: object, report: str = "") -> str:
 
 
 def is_lower_rectum(location_value: object, report: str = "") -> bool | None:
-    """True for a lower-rectal tumour, False for another site, None if undetermined."""
     location = _text(location_value)
     if location in _ENCODED_LOWER_RECTUM:
         return _ENCODED_LOWER_RECTUM[location]
@@ -246,7 +174,6 @@ def classify_risk(
     *,
     use_report_fallback: bool = True,
 ) -> str | None:
-    """Return 'high', 'intermediate' or 'low'; None when the case is unassessable."""
     report_text = _text(report) if use_report_fallback else ""
     t_stage = t_category(invasion_depth, report_text)
 
@@ -278,7 +205,6 @@ def classify_risk(
 
 
 def classify_case(case: dict, *, use_report_fallback: bool = True) -> str | None:
-    """Classify one row of an extraction output (keys are the P1 field names)."""
     return classify_risk(
         case.get(FIELD_LOCATION),
         case.get(FIELD_DEPTH),

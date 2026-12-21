@@ -8,9 +8,8 @@ from pathlib import Path
 from typing import Any
 
 from .excel import ExcelRecord
-from .optimizer import PromptArtifact
 from .profile import ReportProfile
-from .prompt import PromptBundle
+from .prompt import PromptArtifact, PromptBundle
 from .providers import ProviderConfig
 
 
